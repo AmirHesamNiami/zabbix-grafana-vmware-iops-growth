@@ -1,0 +1,68 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: 7df96b18c230490a9a0a9e2307226338
+      name: Templates/Virtualization
+  templates:
+    - uuid: 9b4e2d7f1a3c4e8b9d2a1c5e7f8a9b01
+      template: 'VMware Guest IOPS Growth Addon'
+      name: 'VMware Guest IOPS Growth Addon'
+      description: |
+        Lightweight add-on template by AmirhesamNiami.
+        Link this template to your VMware Guest host prototype (or nest it inside your VMware Guest template).
+        Automatically aggregates read + write IOPS across all virtual disks (vmware.vm.vfs.dev.read/write[...,ops])
+        and provides warmup-guarded, trend-based growth triggers with hysteresis (zero extra vCenter logins).
+      groups:
+        - name: Templates/Virtualization
+      items:
+        - uuid: 9b4e2d7f1a3c4e8b9d2a1c5e7f8a9b02
+          name: 'VM Total IOPS'
+          type: CALCULATED
+          key: vm.iops.total
+          delay: 1m
+          history: 30d
+          trends: 365d
+          value_type: FLOAT
+          units: IOPS
+          params: 'sum(last_foreach(//vmware.vm.vfs.dev.read[*,*,*,ops]))+sum(last_foreach(//vmware.vm.vfs.dev.write[*,*,*,ops]))'
+          description: 'Sum of latest read and write IOPS across all discovered VMware virtual disks.'
+          tags:
+            - tag: component
+              value: storage
+            - tag: metric
+              value: iops
+          triggers:
+            - uuid: 9b4e2d7f1a3c4e8b9d2a1c5e7f8a9b03
+              expression: 'trendcount(/VMware Guest IOPS Growth Addon/vm.iops.total,14d:now/h-3d)>=168 and trendavg(/VMware Guest IOPS Growth Addon/vm.iops.total,3d:now/h)>({$VM.IOPS.GROWTH.RATIO}*trendavg(/VMware Guest IOPS Growth Addon/vm.iops.total,14d:now/h-3d)) and trendavg(/VMware Guest IOPS Growth Addon/vm.iops.total,3d:now/h)>{$VM.IOPS.MIN.AVG} and trendavg(/VMware Guest IOPS Growth Addon/vm.iops.total,14d:now/h-3d)>0'
+              recovery_mode: RECOVERY_EXPRESSION
+              recovery_expression: 'trendcount(/VMware Guest IOPS Growth Addon/vm.iops.total,14d:now/h-3d)<168 or trendavg(/VMware Guest IOPS Growth Addon/vm.iops.total,3d:now/h)<={$VM.IOPS.MIN.AVG} or trendavg(/VMware Guest IOPS Growth Addon/vm.iops.total,3d:now/h)<(({$VM.IOPS.GROWTH.RATIO}-0.25)*trendavg(/VMware Guest IOPS Growth Addon/vm.iops.total,14d:now/h-3d))'
+              name: 'VM IOPS short-term growth (3d avg > {$VM.IOPS.GROWTH.RATIO}x 14d baseline)'
+              priority: WARNING
+              manual_close: 'YES'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: metric
+                  value: iops-growth
+            - uuid: 9b4e2d7f1a3c4e8b9d2a1c5e7f8a9b04
+              expression: 'trendcount(/VMware Guest IOPS Growth Addon/vm.iops.total,7d:now/h-7d)>=144 and trendavg(/VMware Guest IOPS Growth Addon/vm.iops.total,7d:now/h)>({$VM.IOPS.SUSTAINED.RATIO}*trendavg(/VMware Guest IOPS Growth Addon/vm.iops.total,7d:now/h-7d)) and trendavg(/VMware Guest IOPS Growth Addon/vm.iops.total,3d:now/h)>({$VM.IOPS.SUSTAINED.RATIO}*trendavg(/VMware Guest IOPS Growth Addon/vm.iops.total,7d:now/h-7d)) and trendavg(/VMware Guest IOPS Growth Addon/vm.iops.total,7d:now/h)>{$VM.IOPS.MIN.AVG} and trendavg(/VMware Guest IOPS Growth Addon/vm.iops.total,7d:now/h-7d)>0'
+              recovery_mode: RECOVERY_EXPRESSION
+              recovery_expression: 'trendcount(/VMware Guest IOPS Growth Addon/vm.iops.total,7d:now/h-7d)<144 or trendavg(/VMware Guest IOPS Growth Addon/vm.iops.total,7d:now/h)<={$VM.IOPS.MIN.AVG} or trendavg(/VMware Guest IOPS Growth Addon/vm.iops.total,7d:now/h)<(({$VM.IOPS.SUSTAINED.RATIO}-0.15)*trendavg(/VMware Guest IOPS Growth Addon/vm.iops.total,7d:now/h-7d)) or trendavg(/VMware Guest IOPS Growth Addon/vm.iops.total,3d:now/h)<(({$VM.IOPS.SUSTAINED.RATIO}-0.15)*trendavg(/VMware Guest IOPS Growth Addon/vm.iops.total,7d:now/h-7d))'
+              name: 'VM IOPS sustained weekly growth (7d & 3d avg > {$VM.IOPS.SUSTAINED.RATIO}x prior 7d)'
+              priority: AVERAGE
+              manual_close: 'YES'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: metric
+                  value: iops-growth
+      macros:
+        - macro: '{$VM.IOPS.GROWTH.RATIO}'
+          value: '1.5'
+          description: 'Short-term 3d vs 14d growth ratio threshold (1.5 = +50%).'
+        - macro: '{$VM.IOPS.SUSTAINED.RATIO}'
+          value: '1.3'
+          description: 'Sustained week-over-week growth ratio threshold (1.3 = +30%).'
+        - macro: '{$VM.IOPS.MIN.AVG}'
+          value: '200'
+          description: 'Minimum average IOPS floor to ignore low-activity noise.'
