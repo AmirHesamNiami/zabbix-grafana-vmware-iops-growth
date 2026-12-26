@@ -28,6 +28,22 @@ It automatically discovers every VMware vCenter project/folder and VM, aggregate
 
 ---
 
+## Screenshots
+
+### Architecture Overview
+![Automated VMware IOPS Growth Architecture](./docs/images/architecture.jpg)
+
+### Tab 1 — Overview & Growth Leaders
+![Tab 1 Overview and Growth Leaders](./docs/images/tab1-overview.jpg)
+
+### Tab 2 — Project Deep-Dive & Growth %
+![Tab 2 Project Deep-Dive and Growth](./docs/images/tab2-project-deepdive.jpg)
+
+### Tab 3 — VMs Breakdown & Growth %
+![Tab 3 VMs Breakdown and Growth](./docs/images/tab3-vms-breakdown.jpg)
+
+---
+
 ## Architecture
 
 ```mermaid
