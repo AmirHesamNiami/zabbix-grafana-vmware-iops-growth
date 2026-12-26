@@ -28,6 +28,22 @@
 
 ---
 
+## تصاویر نمونه داشبورد و معماری
+
+### نمای کلی معماری
+![معماری مانیتورینگ رشد IOPS](./docs/images/architecture.jpg)
+
+### تب ۱ — نمای کلی و پرشتاب‌ترین‌ها (Overview & Growth Leaders)
+![تب ۱ نمای کلی](./docs/images/tab1-overview.jpg)
+
+### تب ۲ — تحلیل جزئیات هر پروژه و درصد رشد (Project Deep-Dive & Growth %)
+![تب ۲ تحلیل پروژه](./docs/images/tab2-project-deepdive.jpg)
+
+### تب ۳ — تفکیک ماشین‌های مجازی و جدول رتبه‌بندی (VMs Breakdown & Growth %)
+![تب ۳ تفکیک ماشین‌ها](./docs/images/tab3-vms-breakdown.jpg)
+
+---
+
 ## پیش‌نیازها
 
 - **Zabbix Server 7.0 LTS یا 8.0+** (دارای تمپلیت استاندارد VMware با آیتم‌های `vmware.vm.vfs.dev.read/write[...,ops]`)
