@@ -1,0 +1,13 @@
+# Environment & secrets
+*.env
+*.secret
+*.key
+*.pem
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.bak
